@@ -25,12 +25,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: نصب Android SDK
+      - name: آماده‌سازی Android SDK و پذیرش لایسنس‌ها
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platforms;android-34
-            build-tools;34.0.0
+        # بدون پارامتر packages — خودش همه‌ی لایسنس‌ها را می‌پذیرد.
+
+      - name: نصب اجزای SDK موردنیاز (هر پکیج جدا)
+        run: |
+          set -e
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          for pkg in "platforms;android-34" "build-tools;34.0.0" "platform-tools"; do
+            echo ">> نصب $pkg"
+            "$SDKMANAGER" "$pkg" || true
+          done
 
       - name: نصب وابستگی‌ها
         run: npm install
