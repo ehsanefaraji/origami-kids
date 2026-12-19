@@ -10,6 +10,10 @@ jobs:
     name: ساخت APK دیباگ
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
@@ -25,33 +29,34 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: آماده‌سازی Android SDK و پذیرش لایسنس‌ها
-        uses: android-actions/setup-android@v3
-        # بدون پارامتر packages — خودش همه‌ی لایسنس‌ها را می‌پذیرد.
-
-      - name: نصب اجزای SDK موردنیاز (هر پکیج جدا)
+      - name: پذیرش لایسنس‌های Android SDK
         run: |
           set -e
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          [ -x "$SDKMANAGER" ] || SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
-          for pkg in "platforms;android-34" "build-tools;34.0.0" "platform-tools"; do
-            echo ">> نصب $pkg"
-            "$SDKMANAGER" "$pkg" || true
-          done
+          # sdkmanager را پیدا کن (مسیر latest یا نسخه‌دار)
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMGR" ]; then
+            SDKMGR="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          fi
+          echo "sdkmanager: $SDKMGR"
+          # همه‌ی لایسنس‌ها را بپذیر
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          echo "لایسنس‌ها پذیرفته شدند."
 
       - name: نصب وابستگی‌ها
         run: npm install
 
       - name: افزودن پلتفرم اندروید (اگر نیست)
         run: |
-          if [ ! -d android ]; then npx cap add android; fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
 
       - name: همگام‌سازی وب با اندروید
         run: npx cap sync android
 
       - name: ساخت APK دیباگ
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: نمایش مسیر فایل ساخته‌شده
         run: find android -name "*.apk" -type f
