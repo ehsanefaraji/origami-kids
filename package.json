@@ -1,0 +1,21 @@
+{
+  "name": "origami-kids-app",
+  "version": "1.0.0",
+  "description": "اپلیکیشن آموزش اوریگامی برای کودکان — مرحله‌به‌مرحله با دیاگرام",
+  "private": true,
+  "scripts": {
+    "build": "echo \"Static web app — no build step needed\"",
+    "sync": "npx cap sync android",
+    "android:add": "npx cap add android",
+    "android:open": "npx cap open android",
+    "serve": "npx http-server www -p 8080 -c-1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "http-server": "^14.1.1"
+  }
+}
